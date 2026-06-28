@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kviz Vol. 4 - Knjizevnost, Gramatika, Latinski, Pop Kultura, Pravo, Sociologija, Arhitektura</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Source+Sans+3:wght@300;400;600&family=Courier+Prime:wght@400;700&display=swap');
+:root{--ink:#12100e;--parchment:#f0ede6;--warm:#faf9f6;--gold:#b8860b;--muted:#7a7060;--border:#ccc5b5;--correct:#1e5c28;--cbg:#e6f4e8;--wrong:#7a1a1a;--wbg:#fae8e8;--sel:#1c3050;--sbg:#e8eef8;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Source Sans 3',sans-serif;background:var(--parchment);color:var(--ink);min-height:100vh;}
+.masthead{background:#12100e;color:var(--parchment);text-align:center;padding:2rem 1rem 1.5rem;border-bottom:4px solid var(--gold);}
+.masthead-eyebrow{font-family:'Courier Prime',monospace;font-size:.7rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-bottom:.75rem;}
+.masthead h1{font-family:'Playfair Display',serif;font-size:clamp(1.8rem,5vw,3.2rem);font-weight:900;margin-bottom:.4rem;}
+.masthead-sub{font-size:.85rem;color:#a09888;font-weight:300;}
+.catsbar{background:var(--warm);border-bottom:1px solid var(--border);padding:.6rem 1rem;display:flex;gap:.4rem;overflow-x:auto;scrollbar-width:none;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.07);}
+.catsbar::-webkit-scrollbar{display:none;}
+.cbtn{flex-shrink:0;padding:.35rem .85rem;border:1px solid var(--border);background:transparent;border-radius:2px;font-family:'Courier Prime',monospace;font-size:.68rem;letter-spacing:.04em;cursor:pointer;color:var(--muted);transition:all .15s;white-space:nowrap;}
+.cbtn:hover,.cbtn.active{background:#12100e;color:var(--gold);border-color:#12100e;}
+.progstrip{background:var(--warm);padding:.65rem 1.5rem;display:flex;align-items:center;gap:1rem;border-bottom:1px solid var(--border);font-family:'Courier Prime',monospace;font-size:.78rem;color:var(--muted);flex-wrap:wrap;}
+.pbwrap{flex:1;min-width:100px;height:4px;background:var(--border);border-radius:2px;overflow:hidden;}
+.pbfill{height:100%;background:var(--gold);transition:width .4s;width:0%;}
+.scorelbl{font-weight:700;color:var(--ink);font-size:.88rem;}
+.wrap{max-width:820px;margin:0 auto;padding:2rem 1rem 4rem;}
+.catsec{display:none;} .catsec.visible{display:block;}
+.sechdr{margin-bottom:2rem;padding-bottom:1rem;display:flex;align-items:flex-end;gap:1rem;}
+.secnum{font-family:'Playfair Display',serif;font-size:3.5rem;font-weight:900;line-height:1;opacity:.3;}
+.seceyebrow{font-family:'Courier Prime',monospace;font-size:.65rem;letter-spacing:.3em;color:var(--muted);text-transform:uppercase;}
+.sectitle{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;}
+.sec-accent{height:3px;width:100%;margin-bottom:2rem;border-radius:2px;}
+.qcard{background:var(--warm);border:1px solid var(--border);border-radius:2px;margin-bottom:1.2rem;overflow:hidden;}
+.qcard.answered{opacity:.82;}
+.qhdr{padding:.9rem 1.2rem .65rem;display:flex;gap:.7rem;align-items:flex-start;}
+.qnum{font-family:'Courier Prime',monospace;font-size:.7rem;font-weight:700;padding-top:.12rem;flex-shrink:0;}
+.qtext{font-size:.93rem;font-weight:600;line-height:1.5;}
+.qopts{padding:.2rem 1.2rem .9rem;display:grid;grid-template-columns:1fr 1fr;gap:.45rem;}
+@media(max-width:520px){.qopts{grid-template-columns:1fr;}}
+.obtn{padding:.55rem .8rem;border:1px solid var(--border);background:transparent;text-align:left;cursor:pointer;font-family:'Source Sans 3',sans-serif;font-size:.84rem;color:var(--ink);border-radius:1px;transition:all .15s;display:flex;align-items:flex-start;gap:.45rem;line-height:1.4;}
+.obtn:hover:not(:disabled){background:var(--sbg);border-color:var(--sel);color:var(--sel);}
+.obtn:disabled{cursor:default;}
+.oletter{font-family:'Courier Prime',monospace;font-size:.7rem;font-weight:700;flex-shrink:0;padding-top:.08rem;color:var(--muted);}
+.obtn.correct{background:var(--cbg);border-color:var(--correct);color:var(--correct);font-weight:600;}
+.obtn.correct .oletter{color:var(--correct);}
+.obtn.wrong{background:var(--wbg);border-color:var(--wrong);color:var(--wrong);}
+.obtn.wrong .oletter{color:var(--wrong);}
+.obtn.reveal{background:var(--cbg);border-color:var(--correct);color:var(--correct);}
+.obtn.reveal .oletter{color:var(--correct);}
+.qfb{padding:0 1.2rem .75rem;font-size:.8rem;font-style:italic;color:var(--muted);display:none;line-height:1.5;}
+.qfb.show{display:block;} .qfb.cfb{color:var(--correct);} .qfb.wfb{color:var(--wrong);}
+/* MATCH */
+.match-area{padding:.2rem 1.2rem .9rem;}
+.match-cols{display:grid;grid-template-columns:1fr 1fr;gap:.5rem 1rem;}
+@media(max-width:500px){.match-cols{grid-template-columns:1fr;}}
+.match-left{display:flex;flex-direction:column;gap:.4rem;}
+.match-right{display:flex;flex-direction:column;gap:.4rem;}
+.m-left-item{font-size:.82rem;font-weight:600;padding:.45rem .7rem;background:#f0ede6;border:1px solid var(--border);border-radius:1px;}
+.m-right-btn{font-size:.82rem;padding:.45rem .7rem;border:1px solid var(--border);background:transparent;border-radius:1px;cursor:pointer;text-align:left;transition:all .15s;display:flex;align-items:center;gap:.4rem;}
+.m-right-btn:hover:not(:disabled){background:var(--sbg);border-color:var(--sel);}
+.m-right-btn:disabled{cursor:default;}
+.m-right-btn.matched-correct{background:var(--cbg);border-color:var(--correct);color:var(--correct);font-weight:600;}
+.m-right-btn.matched-wrong{background:var(--wbg);border-color:var(--wrong);color:var(--wrong);}
+.m-right-btn.reveal-match{background:var(--cbg);border-color:var(--correct);color:var(--correct);}
+.match-sel-label{font-family:'Courier Prime',monospace;font-size:.65rem;color:var(--muted);padding:.2rem 1.2rem .1rem;}
+.m-sel-btn{font-size:.78rem;padding:.35rem .65rem;border:1px solid var(--border);background:transparent;border-radius:1px;cursor:pointer;transition:all .15s;margin:.1rem;}
+.m-sel-btn:hover{background:var(--sbg);}
+.m-sel-btn.active{background:var(--sel);color:#fff;border-color:var(--sel);}
+.match-submit{margin:.6rem 1.2rem .5rem;padding:.5rem 1.2rem;background:#12100e;color:var(--gold);border:1px solid var(--gold);font-family:'Courier Prime',monospace;font-size:.75rem;letter-spacing:.08em;cursor:pointer;text-transform:uppercase;}
+.match-submit:disabled{opacity:.4;cursor:default;}
+/* NAV */
+.navbtns{display:flex;gap:.65rem;justify-content:center;margin-top:2rem;flex-wrap:wrap;}
+.nbtn{padding:.6rem 1.4rem;background:#12100e;color:var(--gold);border:1px solid var(--gold);font-family:'Courier Prime',monospace;font-size:.78rem;letter-spacing:.1em;cursor:pointer;transition:all .15s;text-transform:uppercase;}
+.nbtn:hover{background:var(--gold);color:#12100e;}
+.nbtn.primary{background:var(--gold);color:#12100e;}
+.nbtn.primary:hover{background:#d4a017;}
+.spanel{background:#12100e;color:var(--parchment);padding:1.8rem;margin-top:2rem;text-align:center;}
+.spanel h2{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--gold);margin-bottom:.4rem;}
+.spbig{font-size:2.8rem;font-family:'Playfair Display',serif;font-weight:900;}
+.spsub{color:#a09888;font-size:.85rem;margin-top:.4rem;}
+.alldonepanel{display:none;background:var(--warm);border:2px solid var(--gold);padding:2rem;margin-top:2rem;text-align:center;}
+.alldonepanel.show{display:block;}
+.catscoreline{display:flex;justify-content:space-between;align-items:center;padding:.45rem 0;border-bottom:1px solid rgba(0,0,0,.07);font-size:.83rem;}
+.catscoreline:last-child{border-bottom:none;}
+</style>
+</head>
+<body>
+<div class="masthead">
+  <div class="masthead-eyebrow">Akademski Kviz &middot; 190 bodova &middot; Vol. 4</div>
+  <h1>Opste Obrazovanje</h1>
+  <div class="masthead-sub">Knjizevnost &middot; Gramatika &middot; Latinski &middot; Pop kultura &middot; Ustav &middot; Sociologija &middot; Gradevine</div>
+</div>
+<div class="catsbar" id="catsBar"></div>
+<div class="progstrip">
+  <span id="progLabel">0 / 190 odgovoreno</span>
+  <div class="pbwrap"><div class="pbfill" id="progFill"></div></div>
+  <span class="scorelbl" id="scoreLabel">Poeni: 0</span>
+</div>
+<div class="wrap" id="mainWrap"></div>
+<script>var CATS = [{"title":"Srpska i strana knjizevnost","eyebrow":"Pisci, dela, pravci, vekovi","num":"I","color":"#6b3a2a","questions":[{"q":"Koji roman Fjodora Dostojevskog opisuje moralni pad studenta koji ubija staricu zelenasusu?","opts":["Zlocin i kazna","Braca Karamazovi","Idiot","Besi"],"ans":0,"hint":"Zlocin i kazna (1866) - Raskoljnikov ubija staricu i bori se sa savescu.","type":"single"},{"q":"Koji Gogoljev komad satirise birokratiju kroz lik laznog revizora?","opts":["Kaput","Nos","Revizor","Mrtve duse"],"ans":2,"hint":"Revizor (1836) - gradski cinovnici misle da je neznanac tajni revizor.","type":"single"},{"q":"Ko je autor verse-romana Evgenije Onjegin?","opts":["Lav Tolstoj","Aleksandar Puskin","Anton Cehov","Ivan Turgenjev"],"ans":1,"hint":"Puskin je napisao Evgenija Onjegina (1825-1832) - roman u stihovima.","type":"single"},{"q":"Ko je autor romana Ana Karenjina (1878)?","opts":["Ivan Turgenjev","Fjodor Dostojevski","Nikolaj Leskov","Lav Tolstoj"],"ans":3,"hint":"Lav Tolstoj je uz Rat i mir i Anu Karenjinu ostavio trajni trag u svetskoj prozi.","type":"single"},{"q":"Koji roman Dzejn Ostin opisuje ljubav Elizabet Benet i gospodina Darsija?","opts":["Ponos i predrasude","Mansfield Park","Emma","Persuazija"],"ans":0,"hint":"Ponos i predrasude (1813) je najpoznatiji roman Dzejn Ostin.","type":"single"},{"q":"Ko je autorka romana Mala gospodzica (Little Women, 1868) o sestrama March?","opts":["Luiza Mej Okolt","Entoni Trolop","Dzejn Ostin","Sarlot Bronte"],"ans":0,"hint":"Louisa May Alcott je napisala Malu gospodzicu - autobiografski roman o sestrinstvu.","type":"single"},{"q":"Koji Bodlerov zbornik pesama iz 1857. je izazvao sudski proces zbog nemorala?","opts":["Pariski splin","Pesme u prozi","Vestastva","Cvece zla"],"ans":3,"hint":"Les Fleurs du Mal (Cvece zla) - Bodler je osnivac simbolizma.","type":"single"},{"q":"Edgar Alan Po je poznat po kratkim pricama horora i detektivskim pricama. Koja je njegova prva detektivska prica?","opts":["Crni macak","Ubistva u ulici Morg","Pad kuce Aser","Zlatni skarabej"],"ans":1,"hint":"Ubistva u ulici Morg (1841) - Ogist Depen je pretecan Serloka Holmsa.","type":"single"},{"q":"Koji roman Jovana Ducica je zbirka eseja i putopisa o diplomatskim iskustvima?","opts":["Pesme","Blago cara Radovana","Lirika","Gradovi i himere"],"ans":3,"hint":"Gradovi i himere su Ducicevi putopisni eseji - on je bio i pesnik i diplomata.","type":"single"},{"q":"Vladislav Petkovic Dis je pesnik srpskog simbolizma. Koja je njegova najpoznatija pesma?","opts":["Mozda spava","Stoja","Dno","Tamnica"],"ans":0,"hint":"Mozda spava je Disova pesma o ceznji i snu - vrhunac srpskog simbolizma.","type":"single"},{"q":"Milan Rakic je srpski pesnik moderne. Kojoj epohi pripada?","opts":["Realizam","Srpska moderna (simbolizam)","Avangarda","Romantizam"],"ans":1,"hint":"Milan Rakic (1876-1938) je jedna od kljucnih figura srpske moderne - pored Disa i Ducica.","type":"single"},{"q":"Ko je autor romana Dervis i smrt (1966)?","opts":["Ivo Andric","Borislav Pekic","Danilo Kis","Mesa Selimovic"],"ans":3,"hint":"Mesa Selimovic je napisao ovaj filozofski roman o dervisu koji trazi brata u osmanskom zatvoru.","type":"single"},{"q":"Danilo Kis je poznat po romanu Grobnica za Borisa Davidovica. Kojoj temi pripada?","opts":["Seoska proza","Holokaust i staljinizam","Avanturisticki roman","Ljubavni roman"],"ans":1,"hint":"Danilo Kis je pisac koji se bavio temama holokausta i totalitarizma.","type":"single"},{"q":"Ko je autor romana Farma zivotinja (Animal Farm, 1945)?","opts":["Ray Bradbury","H.G. Wells","Aldous Huxley","Jonathan Swift","Nijedno od navedenih"],"ans":4,"hint":"Farmu zivotinja je napisao Dzordz Orvel (George Orwell) - satiricna alegorija na staljinizam.","type":"single"},{"q":"U kojoj Sekspirhovoj drami glavni junak govori monolog koji pocinje sa To be, or not to be?","opts":["Macbeth","Kral Lir","Hamlet","Otelo"],"ans":2,"hint":"Hamlet, princ Danske - monolog o zivotu i smrti.","type":"single"},{"q":"Danteova Bozanstvena komedija podeljena je na tri dela. Koji je prvi deo?","opts":["Raj (Paradiso)","Pakao (Inferno)","Limbo","Cisce (Purgatorio)"],"ans":1,"hint":"Inferno je prvi i najpoznatiji deo - Dante prolazi kroz krugove pakla vozdjen Vergilijem.","type":"single"},{"q":"Petoefi Sandor je madjarski pesnik revolucionar. Kojim dogadjajem je obelezio 1848?","opts":["Osnivanjem casopisa","Prevodjenjem Sekspira","Romanom o seoskom zivotu","Revolucionarnim pesmama koje su zapalile Madjarsku revoluciju"],"ans":3,"hint":"Petoefi je bio glas Madjarske revolucije 1848 - poginuo je iste godine.","type":"single"},{"q":"Ko je autor romana Bela noc i Jadnik (Bedniye Lyudi)?","opts":["Lav Tolstoj","Fjodor Dostojevski","Ivan Goncarov","Nikolaj Gogolj"],"ans":1,"hint":"Dostojevski je Jadnike objavio 1846. kao debitantski roman - Bela noc je iz 1848.","type":"single"},{"q":"Ko je napisao roman Zene (Les Femmes) i bio osnivac naturalisticke skole u Francuskoj?","opts":["Gistav Flober","Onore de Balzak","Viktor Igo","Stendal","Nijedno od navedenih"],"ans":4,"hint":"Emil Zola je osnivac naturalizma - napisao je seriju Rugon-Makar od 20 romana.","type":"single"},{"q":"Jovan Ducic je srpski pesnik i diplomata koji je pisao u stilu simbolizma. U kojoj zemlji je proveo deo zivota kao diplomata?","opts":["Argentina","Velika Britanija","Francuska","SAD (umro u Libertivilu, Ilinois)"],"ans":3,"hint":"Ducic je bio srpski konzul i poslanik u vise zemalja i preminuo je u SAD 1943.","type":"single"},{"q":"Povezi autora sa njegovim delom:","pairs":[{"left":"Fjodor Dostojevski","right":"Idiot (1869)"},{"left":"Lav Tolstoj","right":"Vaskrsenje (1899)"},{"left":"Nikolaj Gogolj","right":"Mrtve duse (1842)"},{"left":"Aleksandar Puskin","right":"Pikova dama (1834)"}],"hint":"Sva cetiri pisca su kljucni predstavnici ruske klasicne knjizevnosti 19. veka.","type":"match"},{"q":"Povezi srpskog pisca sa delom po kome je najpoznatiji:","pairs":[{"left":"Ivo Andric","right":"Na Drini cuprija"},{"left":"Milos Crnjanski","right":"Seobe"},{"left":"Mesa Selimovic","right":"Dervis i smrt"},{"left":"Danilo Kis","right":"Grobnica za Borisa Davidovica"}],"hint":"Svi su kljucni pisci srpske knjizevnosti 20. veka.","type":"match"},{"q":"Povezi pisca sa knjizevnim pravcem kome pripada:","pairs":[{"left":"Sarl Bodler","right":"Simbolizam"},{"left":"Emile Zola","right":"Naturalizam"},{"left":"Edgar Alan Po","right":"Gotski romantizam"},{"left":"Dzejn Ostin","right":"Sentimentalni realizam"}],"hint":"Svaki od ovih pisaca je definisao ili uticajno predstavljao odredjeni pravac.","type":"match"},{"q":"Povezi srpskog pesnika sa epohom:","pairs":[{"left":"Branko Radicevic","right":"Romantizam"},{"left":"Vladislav Petkovic Dis","right":"Moderna i simbolizam"},{"left":"Milos Crnjanski","right":"Avangarda"},{"left":"Vasko Popa","right":"Modernizam"}],"hint":"Srpska knjizevnost prolazi kroz romanticizam, modernu, avangvardu i modernizam.","type":"match"},{"q":"Povezi pisca sa vekom u kome je ziveo i stvarao:","pairs":[{"left":"Vilijam Sekspir","right":"16-17. vek"},{"left":"Dante Aligijeri","right":"13-14. vek"},{"left":"Dzejn Ostin","right":"18-19. vek"},{"left":"Dzordz Orvel","right":"20. vek"}],"hint":"Ovi pisci pokrivaju vise od sedam vekova knjizevne istorije.","type":"match"},{"q":"Povezi delo sa autorom:","pairs":[{"left":"Ponos i predrasude","right":"Dzejn Ostin"},{"left":"Mala gospodzica","right":"Luiza Mej Okolt"},{"left":"Cvece zla","right":"Sarl Bodler"},{"left":"Ubistva u ulici Morg","right":"Edgar Alan Po"}],"hint":"Ova dela su medu najpoznatijim u svetskoj knjizevnosti 19. veka.","type":"match"},{"q":"Povezi madjarski i srpski pesnik sa delom:","pairs":[{"left":"Petoefi Sandor","right":"Nacionalna pesma (1848)"},{"left":"Jovan Ducic","right":"Gradovi i himere"},{"left":"Milan Rakic","right":"Istocanke"},{"left":"Vladislav Petkovic Dis","right":"Utopljene duse"}],"hint":"Ovi pesnici su pisali u epohi romantizma i moderne.","type":"match"},{"q":"Povezi Dostojevskog romana sa godinom objavljivanja:","pairs":[{"left":"Jadnici (Bedniye Lyudi)","right":"1846."},{"left":"Zlocin i kazna","right":"1866."},{"left":"Idiot","right":"1869."},{"left":"Braca Karamazovi","right":"1880."}],"hint":"Dostojevski je pisao roman od 1846. do svoje smrti 1881. godine.","type":"match"},{"q":"Povezi srpskog prozaiste sa tematikom njegovog dela:","pairs":[{"left":"Bora Stankovic","right":"Vranjanski zivot i raspad patrijarhata"},{"left":"Stevan Sremac","right":"Humor i gradjanstvo 19. veka"},{"left":"Laza Lazarevic","right":"Psiholoske pripovetke"},{"left":"Simo Matavulj","right":"Crnogorsko i dalmatinsko primorje"}],"hint":"Srpski realisti su se fokusirali na razlicite regione i drustvene slojeve.","type":"match"},{"q":"Povezi svetskog pisca sa nacionalnom knjizevnoscu:","pairs":[{"left":"Gabriel Garcia Marquez","right":"Kolumbijska"},{"left":"Jorge Luis Borges","right":"Argentinska"},{"left":"Naguib Mahfouz","right":"Egipatska"},{"left":"Chinua Achebe","right":"Nigerijska"}],"hint":"Ovi pisci su dobitnici Nobelove nagrade ili su kljucni u svetskoj knjizevnosti 20. veka.","type":"match"}]},{"title":"Gramatika srpskog jezika","eyebrow":"Morfologija, sintaksa, pravopis","num":"II","color":"#2a3a6b","questions":[{"q":"Koji od navedenih skupova glasova sadrzi SAMO visoke vokale?","opts":["I, U","E, O","A, O","I, E"],"ans":0,"hint":"Visoki vokali u srpskom su I i U - jezik je podignut visoko prema nepcu.","type":"single"},{"q":"Kako glasi ijekavski oblik ekavske reci DETE?","opts":["Djete","Djeca","Dijet","Dijete"],"ans":3,"hint":"Ekavski: dete - Ijekavski: dijete. Kod dugog jata: ije.","type":"single"},{"q":"Najstariji srpski knjizevni jezik kojim su pisana crkvena i svetovna dela od kraja 12. do prve polovine 18. veka naziva se:","opts":["Srpskoslovenski","Staroslovenski","Recni jezik","Slavenosrpski"],"ans":0,"hint":"Srpskoslovenski je srpska redakcija staroslovenskog - koristio se od 12. veka.","type":"single"},{"q":"Autor Slaveno-serbskog magazina (1768) na slaveno-srpskom jeziku je:","opts":["Zaharija Orfelin","Sava Mrkалj","Jovan Raic","Dositej Obradovic"],"ans":0,"hint":"Zaharija Orfelin je pokrenuo Slaveno-serbski magazin - prvo srpsko casopis.","type":"single"},{"q":"Koja kratica ispravno predstavlja ime Beograd?","opts":["BGD","Bg.","Beg.","Bgd."],"ans":3,"hint":"Standardna skracenica je Bgd. prema pravopisnim pravilima.","type":"single"},{"q":"Funkcionalni stil koji je jezicko sredstvo svakodnevnog sporazumevanja i odlikuje se jednostavnom sintaksom i izborom leksike zove se:","opts":["Razgovorni stil","Naucni stil","Knjizevno-umetnicki stil","Administrativni stil"],"ans":0,"hint":"Razgovorni (kolokviijalni) stil je obelezje neformalne komunikacije.","type":"single"},{"q":"Imenica VODA u primeru 'Voda je zivot' upotrebljena je u znacenju:","opts":["Homonimije","Sinegdohe","Metonimije","Metafore"],"ans":3,"hint":"Metafora prenosi znacenje na osnovu slicnosti - Voda je zivot izjednacava vodu i zivot.","type":"single"},{"q":"Koja od navedenih recenica je primer nezavisne predikacijske recenice?","opts":["Rekao je da kisa pada.","Dok kisa pada, ostajemo unutra.","Kisa lije kao iz kabla!","Kisa koja pada smeta mi."],"ans":2,"hint":"Nezavisna predikacijska recenica stoji samostalno i moze biti uzvisena, zicna, optativna itd.","type":"single"},{"q":"U sintaksickoj analizi - koja je sluzba reci SUBJEKT?","opts":["Recenicki clan o kome se nesto govori - vrsalac ili nosalac radnje","Priloska odredba","Objekat glagola","Imenski deo predikata"],"ans":0,"hint":"Subjekat je recenicki clan koji imenuje vrsaoca radnje ili nosaoca stanja.","type":"single"},{"q":"Koji glas u srpskom jeziku ispunjava sledece artikulacione uslove: glasne zice ne treperu, vazdusna struja nailazi na suzenje, suzenje formira donja usna sa gornjim sekuticima?","opts":["S","V","F","H"],"ans":2,"hint":"Glas F: bezvucni labiodentalni frikativ - donja usna + gornji sekutici, bez vibracije glasnih zica.","type":"single"},{"q":"Kako se zove zavisna recenica koja ima funkciju priloske odredbe za vreme?","opts":["Konzesivna klauza","Temporalna (vremenska) klauza","Relativna klauza","Kauzalna klauza"],"ans":1,"hint":"Temporalna recenica odgovara na pitanje KADA - pocinjem se kad dodjеm kuci.","type":"single"},{"q":"Koja vrsta reci MENJA oblik po padezima, broju i rodu?","opts":["Imenice, pridevi, zamenice i brojevi","Glagoli i imenice","Samo imenice","Prilozi i imenice"],"ans":0,"hint":"Promenjive reci su: imenice, pridevi, zamenice, redni i glavni brojevi (delimicno).","type":"single"},{"q":"Sta je HOMONIM?","opts":["Rec koja ima isto znacenje kao druga rec","Rec stranog porekla","Rec koja ima isti zvucni oblik ali razlicito znacenje","Rec koja nema sinonim"],"ans":2,"hint":"Homonimi: bor (drvo) i bor (hemijski element). Isti zvuk, razlicito znacenje.","type":"single"},{"q":"Koji padez odgovara na pitanje KOME? CEMU?","opts":["Instrumental","Genitiv","Akuzativ","Dativ"],"ans":3,"hint":"Dativ je padez indirektnog objekta - dati kome? Mariji. Nameniti cemu? Drzavi.","type":"single"},{"q":"Sta je POLISEMIJA?","opts":["Rec nema znacenje","Rec je pozajmljena iz drugog jezika","Jedna rec ima vise medjusobno povezanih znacenja","Dve reci imaju isto znacenje"],"ans":2,"hint":"Polisemija: rec glava moze znaciti deo tela, vrh, rukovodilac, pocetak - sva znacenja su povezana.","type":"single"},{"q":"Koji od sledecih primera sadrzi GRESKU u pisanju velikog slova?","opts":["srpska akademija nauka i umetnosti","SANU","Akademija","Srpska akademija nauka i umetnosti"],"ans":0,"hint":"Institucije se pisu sa velikim pocetnim slovom - Srpska akademija nauka i umetnosti.","type":"single"},{"q":"Kako se u srpskom jeziku zove promena glagola po licima i brojevima?","opts":["Deklinacija","Derivacija","Konjugacija","Komparacija"],"ans":2,"hint":"Konjugacija je promena glagola: ja idem, ti ides, on ide...","type":"single"},{"q":"Koji je tип recenice po znacenju: Neka zivi sloboda!","opts":["Imperativna","Optativna (zeljna)","Uzvicna","Upitna"],"ans":1,"hint":"Optativna recenica izrazava zelju ili mоlbu - gradjevinska je od optativnog glagolskog oblika.","type":"single"},{"q":"Sta je SINONIMIJA?","opts":["Pojava da jedna rec ima vise znacenja","Pojava da vise reci ima isto ili slicno znacenje","Pojava preuzimanja stranih reci","Pojava da rec nema znacenje"],"ans":1,"hint":"Sinonimi: lep - kraasan - divan - divan. Razlikuju se po nijansama i registrima.","type":"single"},{"q":"Koji od navedenih glagola je POVRATNI (reflexivni)?","opts":["Smejati se","Pisati","Trci","Govoriti"],"ans":0,"hint":"Povratni glagoli imaju enklitiku SE ili SI - smejati se, trsiti se, sticati se.","type":"single"}]},{"title":"Latinski izrazi u upotrebi","eyebrow":"Pravo, medicina, nauka, diplomatija","num":"III","color":"#1a4a2a","questions":[{"q":"Sta znaci pravni izraz bona fide?","opts":["Bespogovorna obaveza","Ugovorni uslov","U dobroj veri - iskreno, bez prevare","Pravna pretpostavka krivice","Nijedno od navedenih"],"ans":2,"hint":"Bona fide (u dobroj veri) - koristi se u pravu, finansijama i diplomatiji za oznacavanje iskrenih namera.","type":"single"},{"q":"Sta znaci izraz quid pro quo?","opts":["Nesto za nesto - uzajamna razmena ili uslov","Prinuda","Jednostrana korist","Bez uslova","Nijedno od navedenih"],"ans":0,"hint":"Quid pro quo: usluga za uslugu. Koristi se u pravu, medicini i svakodnevnom govoru.","type":"single"},{"q":"Sta znaci izraz persona non grata?","opts":["Anonimna osoba","Drzavljanin strane drzave","Nepozeljna osoba u diplomatskom kontekstu","Slavna licnost","Nijedno od navedenih"],"ans":2,"hint":"Persona non grata: diplomatski termin - drzava moze proglasiti diplomatu nepozeljnom.","type":"single"},{"q":"Sta znaci medicinski izraz in vitro?","opts":["Putem injekcije","U staklu - van zivog organizma, u laboratorijskim uslovima","U zivom organizmu","U toku operacije","Nijedno od navedenih"],"ans":1,"hint":"In vitro (u staklu) vs. in vivo (u zivom): IVF - in vitro fertilizacija.","type":"single"},{"q":"Sta znaci pravni izraz prima facie?","opts":["Bez dokaza","Na prvi pogled - dokaz koji je dovoljan dok se ne ospori","Obaveza dokazivanja","Konacna presuda","Nijedno od navedenih"],"ans":1,"hint":"Prima facie: na prvi pogled. U pravu - dokaz koji izgleda dovoljan bez daljeg ispitivanja.","type":"single"},{"q":"Sta znaci izraz modus operandi (M.O.)?","opts":["Motiv","Identitet osumnjicenog","Nacin rada ili delovanja - karakteristicna metoda","Vrsta zlocina","Nijedno od navedenih"],"ans":2,"hint":"Modus operandi: nacin rada. Koristi se u kriminalistici za opis metoda zlocinca.","type":"single"},{"q":"Sta znaci medicinski izraz in vivo?","opts":["U zivom organizmu","Posle operacije","U test tubi","U laboratorijskim uslovima","Nijedno od navedenih"],"ans":0,"hint":"In vivo: u zivom. Istrazivanja na zivim organizmima, za razliku od in vitro.","type":"single"},{"q":"Sta znaci pravni izraz habeas corpus?","opts":["Pravo na branilaca","Pravo na zalbu","Pravo na sudsko ispitivanje zakonitosti pritvora","Pretpostavka nevinosti","Nijedno od navedenih"],"ans":2,"hint":"Habeas corpus: pravo na sud koji mora ispitati zakonitost pritvora - garancija od samovoljnog hapšenja.","type":"single"},{"q":"Sta znaci izraz sub judice?","opts":["Pod sudom - predmet koji je u toku sudskog postupka","Presudjena stvar","Izvan nadleznosti","Bez dokaza","Nijedno od navedenih"],"ans":0,"hint":"Sub judice: pod sudom. Novinarima se cesto zabranjuje komentarisanje sub judice slucajeva.","type":"single"},{"q":"Sta znaci izraz pro forma?","opts":["Uz naknadu","Bez dozvole","Formalno, radi forme - bez sustinskog znacenja","Na osnovu zakona","Nijedno od navedenih"],"ans":2,"hint":"Pro forma: radi forme. Dokument koji je formalno obavezan ali nema prakticnog efekta.","type":"single"},{"q":"Koji latinski izraz oznacava zabranu retroaktivnog delovanja zakona?","opts":["Nullum crimen sine lege","Ex post facto","Res judicata","Non bis in idem","Nijedno od navedenih"],"ans":4,"hint":"Zabrana retroaktivnosti se izrazava principom 'lex retro non agit' - zakon ne deluje unazad.","type":"single"},{"q":"Sta znaci izraz inter alia?","opts":["Bez izuzetka","Izmedju ostalog - jedan od vise navoda","U tajnosti","Ukljucujuci sve","Nijedno od navedenih"],"ans":1,"hint":"Inter alia: izmedju ostalog. Koristi se u pravnim i akademskim tekstovima.","type":"single"},{"q":"Sta znaci izraz ad interim?","opts":["Konacno","Na neodredjeno vreme","Privremeno, u medjuvremenu","Bez roka","Nijedno od navedenih"],"ans":2,"hint":"Ad interim: privremeno. Ministar ad interim je privremeni zamenik.","type":"single"},{"q":"Sta znaci izraz ex officio?","opts":["Uz naknadu","Po sluzbenom polozaju - bez posebnog imenovanja","Dobrovoljno","Na zahtev stranke","Nijedno od navedenih"],"ans":1,"hint":"Ex officio: po funkciji. Predsednik je ex officio clan Saveta bezbednosti.","type":"single"},{"q":"Sta znaci medicinski termin per os?","opts":["Kroz kozu","Na usta - oralno uzimanje leka","Lokalno","Intravenozno","Nijedno od navedenih"],"ans":1,"hint":"Per os: na usta. Na receptu se cesto pise p.o. ili per os za oralne lekove.","type":"single"},{"q":"Sta znaci izraz pari passu?","opts":["Uz odlaganje","Sukcesivno","Jedan za drugim","Ravnopravno, u jednakom koraku - bez prednosti jedne strane","Nijedno od navedenih"],"ans":3,"hint":"Pari passu: korak po korak zajedno. U pravu - ravnopravni poverioci.","type":"single"},{"q":"Koji latinski izraz oznacava pravo koje nije eksplicitno dato ali se podrazumeva?","opts":["Explicit right","Implied right","Natural right","Inherent right","Nijedno od navedenih"],"ans":4,"hint":"Izraz 'tacit right' ili 'implied power' dolazi iz engleskog prava - latinski ekvivalent je 'jus implicitum'.","type":"single"},{"q":"Sta znaci izraz res publica?","opts":["Javna stvar - odakle dolazi rec 'republika'","Privatna imovina","Drzavna tajna","Javni red","Nijedno od navedenih"],"ans":0,"hint":"Res publica: javna stvar. Osnova reci republika - drzava kao zajednicka stvar gradjan.","type":"single"},{"q":"Sta znaci izraz sine die?","opts":["Bez odlaganja","Bez odredjenog datuma - na neodredjeno odlozeno","Za jedan dan","Hitno","Nijedno od navedenih"],"ans":1,"hint":"Sine die: bez dana. Skupstinska sednica odlozena sine die nema zakazani datum nastavka.","type":"single"},{"q":"Sta znaci izraz ultra vires?","opts":["U granicama zakona","U punoj snazi","Bez objasnjenja","Van ovlascenja - cin koji prelazi zakonska ili statutarna ovlascenja","Nijedno od navedenih"],"ans":3,"hint":"Ultra vires: van moci. Odluka ultra vires je pravno nevazeca jer organ nije imao nadleznost.","type":"single"}]},{"title":"Popularna kultura","eyebrow":"Film, muzika, TV, stripovi, gaming","num":"IV","color":"#4a1a5c","questions":[{"q":"Kako se zove oruzije koje Dzedaji koriste u borbi u serijalu Zvezdani ratovi?","opts":["Laser pistolj","Energetski stit","Blaster","Svetlosni mac (lightsaber)","Nijedno od navedenih"],"ans":3,"hint":"Lightsaber (svetlosni mac) je ikonicno oruzije Dzedaja - zvuk mu je dizajnirao Ben Bert.","type":"single"},{"q":"Ko glumi Toni Starka u Marvel Cinematic Universe filmovima?","opts":["Kris Hemsvort","Benedikt Kamberbec","Kris Evans","Robert Dauni Dzunior","Nijedno od navedenih"],"ans":3,"hint":"Robert Downey Jr. glumi Iron Mana od prvog filma 2008. do Avengers: Endgame (2019).","type":"single"},{"q":"Koji je najprodavaniji album svih vremena prema vecini lista?","opts":["Thriller (Michael Jackson)","The Dark Side of the Moon (Pink Floyd)","Rumours (Fleetwood Mac)","Back in Black (AC/DC)","Nijedno od navedenih"],"ans":0,"hint":"Thriller Majkla Dzeksona je najprodavaniji album u istoriji - vise od 70 miliona primeraka.","type":"single"},{"q":"Ko je kreator animirane serije The Simpsons?","opts":["Mike Judge","Matt Groening","Trey Parker","Seth MacFarlane","Nijedno od navedenih"],"ans":1,"hint":"Matt Groening je kreirao Simpsonove 1989 - najdugotrajna animirana serija u istoriji.","type":"single"},{"q":"U kojoj godini je izasao prvi iPhone?","opts":["2007","2006","2008","2005","Nijedno od navedenih"],"ans":0,"hint":"Steve Jobs je predstavio prvi iPhone 9. januara 2007. na Macworld konferenciji.","type":"single"},{"q":"Ko je autor knjizevnog serijala koji je inspirisao seriju Igra prestola (Game of Thrones)?","opts":["C.S. Lewis","Patrick Rothfuss","George R.R. Martin","J.R.R. Tolkien","Nijedno od navedenih"],"ans":2,"hint":"George R.R. Martin je autor serijala A Song of Ice and Fire - TV adaptacija je HBO-va Igra prestola.","type":"single"},{"q":"Koja pesma Fredija Merkyurija i grupe Queen je snimana bez ritam masine u cigu od 6 minuta?","opts":["Somebody to Love","We Will Rock You","Don't Stop Me Now","Bohemian Rhapsody","Nijedno od navedenih"],"ans":3,"hint":"Bohemian Rhapsody (1975) je rocк opera bez ritam masine - snimano 3 sedmice u studiju.","type":"single"},{"q":"Ko glumi Hermione Greindzer u filmskoj adaptaciji Harija Potera?","opts":["Emma Watson","Emma Thompson","Bonnie Wright","Evanna Lynch","Nijedno od navedenih"],"ans":0,"hint":"Emma Watson glumi Hermione u svim Harry Potter filmovima (2001-2011).","type":"single"},{"q":"Koji je najprodavaniji video igri u istoriji (po broju kopija)?","opts":["Minecraft","Super Mario Bros.","Tetris","GTA V","Nijedno od navedenih"],"ans":0,"hint":"Minecraft je najprodavanija video igra sa vise od 300 miliona prodatih kopija (svi platformi).","type":"single"},{"q":"Ko je dizajnirao ikonicni logo Apple sa zalogenom jabukom?","opts":["Rob Janoff","Steve Jobs","Jony Ive","Paul Rand","Nijedno od navedenih"],"ans":0,"hint":"Rob Janoff je dizajnirao Apple logo 1977 - ugriz je dodat da bi se jabuka razlikovala od paradajza.","type":"single"},{"q":"Koja je prva epizoda serije Friends (Prijatelji) emitovana?","opts":["1993","1994","1995","1996","Nijedno od navedenih"],"ans":1,"hint":"Prva epizoda Friends emitovana je 22. septembra 1994. na NBC.","type":"single"},{"q":"Ko je autor stripovskog lika Spajdermena (Spider-Man)?","opts":["Bob Kane i Bill Finger","Jerry Siegel i Joe Shuster","Stan Lee i Jack Kirby","Stan Lee i Steve Ditko","Nijedno od navedenih"],"ans":3,"hint":"Spider-Man su kreirali Stan Lee i Steve Ditko 1962. za Marvel Comics.","type":"single"},{"q":"Koji film je pobedio Oskara za najbolji film 2020. godine i prvi je strani film koji je to postigao?","opts":["Parasite (Juzna Koreja)","Pan's Labyrinth (Spanija)","The Artist (Francuska)","Roma (Meksiko)","Nijedno od navedenih"],"ans":0,"hint":"Parasite rezisera Bong Joon-hoa je 2020. osvoji Oskara za najbolji film - istorijski prvi za neengleski film.","type":"single"},{"q":"Koja pesma Vitni Hjuston je postala jedan od najprodavanijih singlova u istoriji?","opts":["Greatest Love of All","One Moment in Time","I Will Always Love You","I Wanna Dance with Somebody","Nijedno od navedenih"],"ans":2,"hint":"I Will Always Love You iz filma Telesni cuvar (1992) je jedna od najprodavanijih pesama u istoriji.","type":"single"},{"q":"Ko glumi Dzoka u Dzokeru (Joker, 2019) i osvoji Oskara za tu ulogu?","opts":["Jared Leto","Heath Ledger","Joaquin Phoenix","Jack Nicholson","Nijedno od navedenih"],"ans":2,"hint":"Joaquin Phoenix je dobio Oskara za ulogu Dzokera 2020. za film iz 2019.","type":"single"},{"q":"Koja je najgledanija TV serija svih vremena prema broju gledalaca u jednoj epizodi?","opts":["The Sopranos","Friends","Breaking Bad","Game of Thrones","Nijedno od navedenih"],"ans":4,"hint":"M*A*S*H finale 1983. je imalo 106 miliona gledalaca u SAD - rekord koji nije ostvaren.","type":"single"},{"q":"Koji rok bend je poznat po albumima The Wall i Dark Side of the Moon?","opts":["The Who","Led Zeppelin","Pink Floyd","The Rolling Stones","Nijedno od navedenih"],"ans":2,"hint":"Pink Floyd su The Wall (1979) i The Dark Side of the Moon (1973) - ikone rok muzike.","type":"single"},{"q":"Ko je originalni glas Lava Simbe u Diznijevoj animiranoj verziji Lion Kinga (1994)?","opts":["Jonathan Taylor Thomas (mladi Simba)","Jeremy Irons (Scar)","Matthew Broderick (odrasli Simba)","James Earl Jones (Mufasa)","Nijedno od navedenih"],"ans":2,"hint":"Odraslog Simbu glasi Matthew Broderick, mladog Jonathan Taylor Thomas, Mufasu James Earl Jones.","type":"single"},{"q":"Koja sportska igrica je najprodavanija serija ikada?","opts":["Madden NFL","Pro Evolution Soccer","FIFA / EA Sports FC","NBA 2K","Nijedno od navedenih"],"ans":2,"hint":"EA Sports FIFA serija je jedna od najprodavanijih serija video igara ikad - od 1993.","type":"single"},{"q":"Koji je reditelj filma Avatar (2009)?","opts":["Ridley Scott","Christopher Nolan","Peter Jackson","Steven Spielberg","Nijedno od navedenih"],"ans":4,"hint":"Avatar (2009) je rezisirao James Cameron - isti reziser Titanica i Terminatora.","type":"single"},{"q":"Koja je najprodavanija knjiga svih vremena (iskljucujuci verske tekstove)?","opts":["Don Quixote","Harry Potter","The Lord of the Rings","A Tale of Two Cities","Nijedno od navedenih"],"ans":0,"hint":"Don Kihot Migela de Servantesa je najprodavanija knjiga ikada - vise od 500 miliona primeraka.","type":"single"},{"q":"Ko je kreator univerze Marvela u stripovima - pisac koji je stvorio Spajdermena, X-Mene, Fantacticnu cetvorku?","opts":["Steve Ditko","Jack Kirby","Bob Kane","Stan Lee","Nijedno od navedenih"],"ans":3,"hint":"Stan Lee je bio kreativna sila iza Marvela od kasnih 1950-ih do 1970-ih - uvek se pojavljuje u filmskim kamejima.","type":"single"},{"q":"Koji je najprodavaniji album Majkla Dzeksona?","opts":["Dangerous","Off the Wall","Bad","Thriller","Nijedno od navedenih"],"ans":3,"hint":"Thriller (1982) je najprodavaniji album u istoriji - ukljucuje hitove Billie Jean, Beat It, Thriller.","type":"single"},{"q":"Koja serija je populizovala termin binge-watching na Netflixu 2013?","opts":["Stranger Things","House of Cards","Orange is the New Black","Narcos","Nijedno od navedenih"],"ans":1,"hint":"House of Cards je bila prva serija koju je Netflix objavio u celosti - 13 epizoda odjednom.","type":"single"},{"q":"Ko je orignalni izvodjac pesme Bohemian Rhapsody?","opts":["Queen","Elton John","David Bowie","Led Zeppelin","Nijedno od navedenih"],"ans":0,"hint":"Queen - Bohemian Rhapsody je iz 1975. Napisao je Fredi Merkjuri.","type":"single"}]},{"title":"Ustav, prava i institucije","eyebrow":"Prava gradjana, Skupstina, vlast","num":"V","color":"#3a2a1a","questions":[{"q":"Koji clan Ustava Srbije garantuje pravo na zivot?","opts":["Clan 36","Clan 24","Clan 10","Clan 1","Nijedno od navedenih"],"ans":1,"hint":"Clan 24 Ustava RS: Zivot je neprikosnoven. Smrtna kazna je zabranjena.","type":"single"},{"q":"Koliko dana ima predsednik Srbije da potpise ili vrati zakon Skupstini?","opts":["7 dana","60 dana","15 dana","30 dana","Nijedno od navedenih"],"ans":2,"hint":"Predsednik ima 15 dana da potpise zakon ili ga uz obrazlozenje vrati Skupstini.","type":"single"},{"q":"Koji organ u Srbiji ima pravo da progласi vanredno stanje?","opts":["Vlada","Skupstina, a ako ne moze - predsednik uz premijera i predsednika Skupstine","Ustavni sud","Predsednik sam","Nijedno od navedenih"],"ans":1,"hint":"Clan 200 Ustava: Skupstina proglasava vanredno stanje; ako nije u mogucnosti, predsednik uz predsednika vlade i predsednika Skupstine.","type":"single"},{"q":"Koliko poslanika je potrebno za Квorum u Skupstini Srbije?","opts":["Vecina od 250 - dakle 126","Dve trecine - 167","Svi poslanici - 250","Trecutina - 84","Nijedno od navedenih"],"ans":0,"hint":"Kvorum je prosta vecina - 126 od 250 poslanika. Bez kvoruma Skupstina ne moze donositi odluke.","type":"single"},{"q":"Koji zakon regulise finansiranje politickih stranaka u Srbiji?","opts":["Zakon o strankama i finansiranju","Zakon o izborima","Zakon o politickim strankama","Zakon o finansiranju politickih aktivnosti","Nijedno od navedenih"],"ans":3,"hint":"Zakon o finansiranju politickih aktivnosti regulise kako stranke mogu prikupljati i trositi sredstva.","type":"single"},{"q":"Sta je Drzavna revizorska institucija (DRI)?","opts":["Vrhovni organ revizije javnih finansija - nezavisan od vlade","Deo Vlade","Deo Ustavnog suda","Deo Ministarstva finansija","Nijedno od navedenih"],"ans":0,"hint":"DRI je nezavisni organ koji proverava zakonitost i svrsishodnost trosenja javnog novca.","type":"single"},{"q":"Ko u Srbiji ima pravo zakonodavne inicijative prema Ustavu?","opts":["Samo vlada","Samo poslanici","Predsednik i vlada","Vlada, svaki poslanik, skupstine autonomnih pokrajina i jedinice lokalne samouprave i 30.000 biraca","Nijedno od navedenih"],"ans":3,"hint":"Ustav RS cl.107: zakonodavnu inicijativu ima vlada, svaki poslanik, skupstine AP, JLS i 30.000 biraca.","type":"single"},{"q":"Koji je minimalni uzrast za pravo glasa u Srbiji?","opts":["18 godina","16 godina","21 godina","17 godina","Nijedno od navedenih"],"ans":0,"hint":"Pravo glasa stiče se sa 18 godina. Izuzetak: zaposleni sa 16 godina imaju pravo glasa za lokalne izbore u nekim drzavama, ali ne u Srbiji.","type":"single"},{"q":"Koliko traje mandat clana Vlade Srbije bez vremenskog ogranicenja?","opts":["Do opoziva ili ostavke - bez fiksnog mandata","4 godine - koliko i Skupstina","2 godine","5 godina","Nijedno od navedenih"],"ans":0,"hint":"Ministri nemaju fiksni mandat - slуzbe dok imaju poverenje Skupstine i premijera.","type":"single"},{"q":"Koji organ imenuje direktora BIA (Bezbednosno-informativne agencije)?","opts":["Skupstina","Predsednik Republike","Vlada Srbije","Nacionalni savet za bezbednost","Nijedno od navedenih"],"ans":2,"hint":"Direktora BIA imenuje i razresava Vlada Srbije.","type":"single"},{"q":"Sta je 'prag' za ulazak stranke u Skupstinu Srbije?","opts":["10%","5%","7%","3%","Nijedno od navedenih"],"ans":1,"hint":"Izborni prag je 3% za stranke manjina i 5% za ostale stranke i koalicije.","type":"single"},{"q":"Koja institucija u Srbiji stiti prava gradjana od drzavnih organa?","opts":["Drzavna revizorska institucija","Agencija za borbu protiv korupcije","Zastitnik gradjana (ombudsman)","Vrhovi kasacioni sud","Nijedno od navedenih"],"ans":2,"hint":"Zastitnik gradjana je nezavisni organ - gradjani mu se obraсaju kada smatraju da su im organi vlasti povredili prava.","type":"single"},{"q":"Koliko sudija ima Ustavni sud Srbije?","opts":["9","15","12","18","Nijedno od navedenih"],"ans":1,"hint":"Ustavni sud ima 15 sudija koje imenuju Skupstina (5), predsednik (5) i Vrhovni kasacioni sud (5).","type":"single"},{"q":"Sta je interpelacija u parlamentarnom sistemu?","opts":["Zahtev za vanredne izbore","Zahtev poslanika vladi da odgovori na pitanja o svom radu","Zakonodavna inicijativa poslanika","Amandman na zakon","Nijedno od navedenih"],"ans":1,"hint":"Interpelacija je instrument parlamentarne kontrole - vlada mora odgovoriti u roku.","type":"single"},{"q":"Ko proglasava zakone u Srbiji formalno?","opts":["Predsednik Skupstine","Ustavni sud","Predsednik Srbije ukazom o proglaasenju","Premijer","Nijedno od navedenih"],"ans":2,"hint":"Predsednik Republike potpisuje ukaz o proglasenju zakona u roku od 15 dana.","type":"single"},{"q":"Koliko je clanova imalo prvo Ustavno nacelenje (pre Ustava 2006) iz 1990?","opts":["200","150","100","60","Nijedno od navedenih"],"ans":4,"hint":"Ustav iz 1990. nije odredjivao velicinu skupstine fiksno. Tek Ustav 2006. je utvrdio 250 poslanika.","type":"single"},{"q":"Sta je princip 'pretpostavke nevinosti' u krivicnom pravu?","opts":["Policija odredjuje krivicu","Svako je kriv dok se ne dokaзe nevinost","Svako se smatra nevinom dok se pravosnaznom presudom ne utvrdi krivica","Sud moze kazniti i bez dokaza","Nijedno od navedenih"],"ans":2,"hint":"Pretpostavka nevinosti je temeljno pravo - garantovana Ustavom RS i EKLJP.","type":"single"},{"q":"Sta je Agencija za borbu protiv korupcije (AZSK)?","opts":["Nezavisni organ koji sprecava sukobe interesa i prati imovinu javnih funkcionera","Parlamentarni odbor","Deo policije","Deo tuzilastva","Nijedno od navedenih"],"ans":0,"hint":"AZSK prati imovinu funkcionera, sprecava sukob interesa i analizira korupciju.","type":"single"},{"q":"Koliko poslanickih mesta osvaja stranka koja dobije tacno 5% glasova na izborima za Skupstinu?","opts":["12 mesta","13 mesta","10 mesta","Zavisi od ukupne izlaznosti","Nijedno od navedenih"],"ans":1,"hint":"5% od 250 = 12,5 - zaokruzeno na 13. Tacno zavisi od metode raspodele (D'Hondt).","type":"single"},{"q":"Koji organ Srbije je nadrlezan za odlucivanje o ustavnosti zakona?","opts":["Ustavni sud","Vrhovni kasacioni sud","Vlada","Skupstina","Nijedno od navedenih"],"ans":0,"hint":"Ustavni sud je jedini organ koji moze oceniti ustavnost zakona i ukinuti neustavne odredbe.","type":"single"},{"q":"Sta je sloboda kretanja kao ustavno pravo?","opts":["Pravo na javni prevoz","Pravo na putovanje u inostranstvo","Pravo na vozacku dozvolu","Pravo na slobodan ulazak, kretanje i boravak u RS, pravo na napustanje i vracanje","Nijedno od navedenih"],"ans":3,"hint":"Clan 39 Ustava RS garantuje slobodu kretanja i boravka - moze se ograniciti samo zakonom.","type":"single"},{"q":"Ko u Srbiji potpisuje medjunarodne ugovore?","opts":["Skupstina","Predsednik Republike ili osoba koju on ovlasti","Predsednik vlade","Ministar spoljnih poslova","Nijedno od navedenih"],"ans":1,"hint":"Predsednik RS zastupa drzavu i potpisuje medjunarodne ugovore koje Skupstina ratifikuje.","type":"single"},{"q":"Sta je referendum u Srbiji i ko ga raspisuje?","opts":["Direktno izjasnjavanje gradjana - raspisuje ga Skupstina ili predsednik","Samo predsednik raspisuje","Samo na zahtev gradjanina","Skupstinski glas na zahtev vlade","Nijedno od navedenih"],"ans":0,"hint":"Clan 108 Ustava: Skupstina raspisuje referendum - obavezan za promenu Ustava.","type":"single"},{"q":"Koje je pravo garantovano clanom 46 Ustava Srbije?","opts":["Pravo na obrazovanje","Pravo na zdravstvenu zastitu","Pravo na rad","Sloboda misljenja, savesti i veroispovesti","Nijedno od navedenih"],"ans":3,"hint":"Clan 46: sloboda misljenja, savesti, uverenja i veroispovesti - moze se ograniciti samo zakonom.","type":"single"},{"q":"Sta je 'konstruktivni glas o nepoverenju' i gde se primenjuje?","opts":["Glasanje o budzetu","Hitni postupak","Glas kojim se smenjuje vlada SAMO ako postoji vecina za novu vladu","Glas o amandmanu","Nijedno od navedenih"],"ans":2,"hint":"Konstruktivni glas o nepoverenju - nemacki model - sprecava vladavinu od padanja bez alternative.","type":"single"}]},{"title":"Sociologija","eyebrow":"Termini i teorije","num":"VI","color":"#1a3a4a","questions":[{"q":"Sta je 'drustvena reprodukcija'?","opts":["Demografski rast stanovnistva","Politicka tranzicija","Ekonomski rast","Procesi kojima se drustvene nejednakosti prenose sa generacije na generaciju","Nijedno od navedenih"],"ans":3,"hint":"Drustvena reprodukcija: Pierre Bourdieu je pokazao kako skola i porodica reprodukuju klasne razlike.","type":"single"},{"q":"Sta je 'stigma' u socioloskom smislu po Ervingu Gofmanu?","opts":["Negativna drustvena etiketa koja diskredituje i marginalizuje osobu","Pravna kazna","Verska oznaka","Fizicki zig","Nijedno od navedenih"],"ans":0,"hint":"Gofman u Stigmi (1963): stigma je atribut koji duboko diskredituje - moze biti fizicki, karakterni ili tribalni.","type":"single"},{"q":"Sta je 'drustvena uloga'?","opts":["Profesija","Politicka pozicija","Ocekivano ponasanje vezano za odredjeni status u drustvеnoj strukturi","Drzavljanstvo","Nijedno od navedenih"],"ans":2,"hint":"Svaka drustvena pozicija (majka, sudija, ucenik) nosi ocekivano ponasanje - to je uloga.","type":"single"},{"q":"Sta je 'feministicka teorija drugog talasa'?","opts":["Verski feminizam","Pokret od 1960-ih koji se bori za drustvenu, ekonomsku i politicku jednakost zena","Borba za pravo glasa pocetkom 20. veka","Pokret za materinstvo","Nijedno od navedenih"],"ans":1,"hint":"Drugi talas feminizma (1960-1980) - Betty Friedan, Gloria Steinem - fokus na radno mesto, porodicu, seksualnost.","type":"single"},{"q":"Sta je 'teorija labeling' (etiketiranja)?","opts":["Teorija klasne borbe","Teorija o nejednakosti","Teorija da devijantnost nastaje kad drustvo etiketira nekoga kao devijanta","Teorija da su kriminalci roddjeni takvi","Nijedno od navedenih"],"ans":2,"hint":"Howard Becker u Autsajderima (1963): devijant nije onaj ko krs norme, vec onaj koga drustvo tako odredi.","type":"single"},{"q":"Sta je 'panoptikon' u sociologiji (Fuko)?","opts":["Teorija globalizacije","Statisticki model","Vrsta zatvora iz 18. veka","Metafora za drustvenu kontrolu kroz mogucnost stalnog nadzora - individua se ponaasa kao da je stalno posmatrana","Nijedno od navedenih"],"ans":3,"hint":"Bentamov panoptikon - Fuko ga koristi u Nadzoru i kazni da objasni moderne institucije moci.","type":"single"},{"q":"Sta je 'neoliberalizam' u sociologiji?","opts":["Slobodna liberalna demokratija","Socijalna demokratija","Komunizam","Ideoloski i ekonomski pristup koji naglasava slobodno trziste, privatizaciju i smanjenje drzavne uloge","Nijedno od navedenih"],"ans":3,"hint":"Neoliberalizam: Tatcher, Regan, MMF 'strukturna prilagodzavanja' - kritiкovan zbog povecavanja nejednakosti.","type":"single"},{"q":"Sta je 'deskriptivna statistika' u kontekstu drustvenih istrazivanja?","opts":["Opis i sumiranje postojecih podataka (srednja vrednost, medijana, modus, distribucija)","Eksperimentalna metoda","Prognoza buducih trendova","Kvalitativna analiza","Nijedno od navedenih"],"ans":0,"hint":"Deskriptivna statistika opisuje podatke - za razliku od inferencijalne koja zakljucuje o populaciji.","type":"single"},{"q":"Sta je 'drustveni ugovor' u politickoj filozofiji?","opts":["Teorijska osnova za legitimnost vlasti - gradjaёni se odrekljuju dela slobode za drustvenu zastitu","Pravni dokument","Vojni savez","Ekonomski ugovor","Nijedno od navedenih"],"ans":0,"hint":"Lok, Ruso, Hobs su autori razlicitih verzija drustvenog ugovora - temelj moderne politicke filozofije.","type":"single"},{"q":"Sta je 'socijalna dezintegracija'?","opts":["Ekonomski kolaps","Demografski pad","Slabljenje ili razaranje drustvenih veza, normi i institucija unutar zajednice","Politicka kriza","Nijedno od navedenih"],"ans":2,"hint":"Socijalna dezintegracija vodi anomiji, porastu kriminala i slabljenju kolektivnih identiteta.","type":"single"},{"q":"Koji sociolog je razvio teoriju 'strukturacije' koja prevazilazi podelu izmedju strukture i delатnosti (agency)?","opts":["Zygmunt Bauman","Pierre Bourdieu","Jurgen Habermas","Anthony Giddens","Nijedno od navedenih"],"ans":3,"hint":"Anthony Giddens u Ustrojstvu drustva (1984) - struktura i agens su medjusobno zavisni.","type":"single"},{"q":"Koji sociolog je razvio pojam 'tekuce modernosti' (liquid modernity)?","opts":["Manuel Castells","Anthony Giddens","Ulrich Beck","Zygmunt Bauman","Nijedno od navedenih"],"ans":3,"hint":"Zygmunt Bauman: tekuca modernost - nestabilni, fleksibilni, nesigurni odnosi u savremenom drustvu.","type":"single"},{"q":"Ko je autor koncepta 'drustva rizika' (risk society)?","opts":["Niklas Luhmann","Zygmunt Bauman","Pierre Bourdieu","Ulrich Beck","Nijedno od navedenih"],"ans":3,"hint":"Ulrich Beck u Drustvu rizika (1986): industrijsko drustvo stvara rizike koje niko ne kontrolise - nuklearni, ekoloski.","type":"single"},{"q":"Koji sociolog je bio osnivac kriticke teorije Frankfurtske skole?","opts":["Theodor Adorno","Herbert Marcuse","Sve navedeno","Max Horkheimer","Nijedno od navedenih"],"ans":2,"hint":"Frankfurtska skola: Horkheimer, Adorno, Marcuse, Benjamin, Fromm - osnivaci kriticke teorije.","type":"single"},{"q":"Ko je razvio teoriju 'kommunikativnog delanja' i koncepta 'javne sfere'?","opts":["Max Weber","Herbert Marcuse","Niklas Luhmann","Jurgen Habermas","Nijedno od navedenih"],"ans":3,"hint":"Jurgen Habermas: teorija kommunikativnog delanja (1981) i Strukturna transformacija javne sfere (1962).","type":"single"},{"q":"Koji sociolog je razvio funkcionalni sistem teoriju u kojoj drustvo funkcionise kao skup autonomnih podsistema?","opts":["Robert Merton","Niklas Luhmann","Jurgen Habermas","Talcott Parsons","Nijedno od navedenih"],"ans":1,"hint":"Niklas Luhmann: sistemas teorija - pravo, ekonomija, politika su autonomni podsistemi koji se samoreferuju.","type":"single"},{"q":"Ko je uveo pojam 'anomije' i koristio ga u studiji o samoubistvu (1897)?","opts":["Georg Simmel","Auguste Comte","Emile Durkheim","Max Weber","Nijedno od navedenih"],"ans":2,"hint":"Emile Durkheim u O samoubistvu (1897) opisuje anomicno samoubistvo iz beznormativnosti.","type":"single"},{"q":"Koji sociolog je pisao o 'imaginarnoj zajednici' (imagined community) u kontekstu nacionalizma?","opts":["Benedict Anderson","Eric Hobsbawm","Ernest Gellner","Anthony Giddens","Nijedno od navedenih"],"ans":0,"hint":"Benedict Anderson u Zamisljenoj zajednici (1983): nacija je zamijsljena politicka zajednica.","type":"single"},{"q":"Ko je autor teorije 'intersekcionalnоsti'?","opts":["Angela Davis","Patricia Hill Collins","Gloria Steinem","bell hooks","Nijedno od navedenih"],"ans":4,"hint":"Kimberle Crenshaw je 1989. razvila termin intersekcionalnоst u feministickoj pravnoj teoriji.","type":"single"},{"q":"Ko je sociolog koji je razvio teoriju 'moci/znanja' i analizirao zatvore, bolnice i seksualnost?","opts":["Anthony Giddens","Jean Baudrillard","Pierre Bourdieu","Michel Foucault","Nijedno od navedenih"],"ans":3,"hint":"Michel Foucault: Nadzor i kazna (1975), Istorija seksualnosti - moc i znanje su nerazdvojni.","type":"single"}]},{"title":"Poznate gradevine sveta","eyebrow":"Arhitektura, istorija, kultura","num":"VII","color":"#2a4a1a","questions":[{"q":"Ko je projektovao Operu u Sidneju (Sydney Opera House)?","opts":["Zaha Hadid","Renzo Piano","Jorn Utzon","Frank Lloyd Wright","Nijedno od navedenih"],"ans":2,"hint":"Danski arhitekta Jorn Utzon je projektovao Sidnejsku operu - otvorena 1973, UNESCO bastina 2007.","type":"single"},{"q":"U kom veku je izgradjena Ajfelova kula?","opts":["18. vek","19. vek","17. vek","20. vek","Nijedno od navedenih"],"ans":1,"hint":"Ajfelova kula je izgradjena 1887-1889 za Svetsku izlozbu u Parizu. Gustave Eiffel je projektovao.","type":"single"},{"q":"Ko je oslikao plafon Sikstinske kapele?","opts":["Mikeladzelo","Karavadzо","Leonardo da Vinci","Rafael","Nijedno od navedenih"],"ans":0,"hint":"Mikeladzelo je oslikao plafon 1508-1512 po nalogu pape Julija II.","type":"single"},{"q":"U kom veku su izgradjene Piramide u Gizi u Egiptu?","opts":["26. vek pre n.e. (oko 2560. p.n.e.)","5. vek pre n.e.","3. vek pre n.e.","10. vek pre n.e.","Nijedno od navedenih"],"ans":0,"hint":"Keopsova piramida je izградjena oko 2560. p.n.e. - jedna od sedam svetskih cuda starog sveta.","type":"single"},{"q":"Ko je projektovao Gugenhajm muzej u Bilbau (1997)?","opts":["Frank Gehry","Rem Koolhaas","I.M. Pei","Norman Foster","Nijedno od navedenih"],"ans":0,"hint":"Frank Gehry je projektovao Guggenheim Bilbao - dekostruktivisticki masterpiece od titanijuma.","type":"single"},{"q":"Koliko dugo je visok Big Ben (zvonik Wesminster) od baze do vrha?","opts":["96 m","116 m","106 m","76 m","Nijedno od navedenih"],"ans":0,"hint":"Big Ben (zvanicno Elizabeth Tower) je visok 96 metara. Sagraдjen 1858.","type":"single"},{"q":"U kojoj zemlji se nalazi Tadzmahal?","opts":["Indija","Nepal","Pakistan","Bangladesh","Nijedno od navedenih"],"ans":0,"hint":"Tadzmahal je u Agri, Indija - sagradjen 1631-1648 od strane mugalskog cara Sah Dzahana.","type":"single"},{"q":"Ko je projektovao Luvr staklenu piramidu u Parizu (1989)?","opts":["Norman Foster","Renzo Piano","Frank Gehry","I.M. Pei","Nijedno od navedenih"],"ans":3,"hint":"I.M. Pei (Ieoh Ming Pei) je projektovao Staklenu piramidu - kontroverzna je bila kad je otvorena.","type":"single"},{"q":"U kom gradu se nalazi Sagrada Familia?","opts":["Madridu","Valenciji","Barseloni","Sevilji","Nijedno od navedenih"],"ans":2,"hint":"Sagrada Familia je u Barseloni - projektovao je Antoni Gaudi, gradi se od 1882.","type":"single"},{"q":"Ko je projektovao Kremlin u Moskvi - tvrdjavu koja je sediste ruske vlasti?","opts":["Jedan arhitekta","Petar Veliki","Staljin","Vise arhitekta tokom vise vekova - od 12. do 17. veka","Nijedno od navedenih"],"ans":3,"hint":"Kremlinj se gradio vise vekova - prvobitna drvena tvrdjava iz 12. veka, sadасnji obliku od 15. veka.","type":"single"},{"q":"Kada je izgradjen Koloseум u Rimu?","opts":["1. vek p.n.e.","3. vek n.e.","1. vek n.e. (70-80 n.e.)","5. vek n.e.","Nijedno od navedenih"],"ans":2,"hint":"Koloseуm je izgradjen 70-80. n.e. pod carevima Vespazijanom i Titom - mogao je primiti 50-80.000 gledalaca.","type":"single"},{"q":"Ko je projektovao Gugenhajm muzej u Njujorku (1959)?","opts":["Walter Gropius","Frank Lloyd Wright","Ludwig Mies van der Rohe","Le Corbusier","Nijedno od navedenih"],"ans":1,"hint":"Frank Lloyd Wright je projektovao spiralni Guggenheim u Njujorku - jedan od najprepoznatljivijih muzeja sveta.","type":"single"},{"q":"Na kojoj reci se nalazi cuveni most Golden Gate?","opts":["San Francisco Bay (estuarij reke Sacramento)","Colorado","Potomac","Hudson","Nijedno od navedenih"],"ans":0,"hint":"Golden Gate premoscuje ulaz u zaliv San Franciska. Izgradjen 1933-1937, dugacak 2,7 km.","type":"single"},{"q":"U kom veku je podignuta Akropoljs u Atini?","opts":["5. vek p.n.e. (Partenon oko 447-432 p.n.e.)","2. vek n.e.","3. vek p.n.e.","8. vek p.n.e.","Nijedno od navedenih"],"ans":0,"hint":"Partenon na Akropolju je izgradjen 447-432 p.n.e. pod Periklovom upravom - arhitekti Iktinos i Kalikrat.","type":"single"},{"q":"Ko je projektovao zgradu Parlo parlamenta u Londonu (Westminster)?","opts":["John Nash","Inigo Jones","Christopher Wren","Charles Barry i Augustus Pugin","Nijedno od navedenih"],"ans":3,"hint":"Charles Barry i Augustus Pugin su projektovali Westminsterski palatu posle pozara 1834 - goticki revivalni stil.","type":"single"},{"q":"Koji arhitekta je projektovao Empire State Building u Njujorku?","opts":["William Lamb (Shreve, Lamb i Harmon)","Le Corbusier","Frank Lloyd Wright","Ludwig Mies van der Rohe","Nijedno od navedenih"],"ans":4,"hint":"Empire State Building je projektovao William Lamb iz firme Shreve, Lamb & Harmon - otvoren 1931.","type":"single"},{"q":"U kojoj zemlji se nalazi Macchu Picchu?","opts":["Bolivija","Ekvador","Peru","Kolumbija","Nijedno od navedenih"],"ans":2,"hint":"Macchu Picchu je inkaskan grad u Andima u Peruu - otkriven 1911 od strane Hirama Binghama.","type":"single"},{"q":"Ko je izgradio Ajfelovu kulu - za koji dogadjaj?","opts":["Viollet-le-Duc - za rekonstrukciju Pariza","Gustave Eiffel - za Svetsku izlozbu 1889","Haussmann - za urbanizaciju Pariza","Napoleon Bonaparte - za vojnu paradu","Nijedno od navedenih"],"ans":1,"hint":"Gustave Eiffel je izgradio kulu za Svetsku izlozbu 1889 - proslavu 100 godina Francuske revolucije.","type":"single"},{"q":"Kada je izgradjen Kineski zid (zapocet)?","opts":["1. vek n.e.","10. vek n.e.","3. vek p.n.e. (za vreme Qin dinastije)","5. vek p.n.e.","Nijedno od navedenih"],"ans":2,"hint":"Kineski zid je zapocet u 3. veku p.n.e. pod carem Qin Shi Huangom - dopunjavan do Ming dinastije (14-17. vek).","type":"single"},{"q":"Sta je Hagia Sophia u Istanbulu?","opts":["Dzamija iz 10. veka","Bivsa vizantijska katedrala iz 6. veka - pretvorena u dzamiju, potom muzej, od 2020 ponovo dzamija","Rimski hram","Osmanski saraj","Nijedno od navedenih"],"ans":1,"hint":"Hagia Sophia sagradjena je 532-537 n.e. pod Justinijanom - arhitektonsko remek-delo Vizantije.","type":"single"}]}];
+var answered=CATS.map(function(c){return c.questions.map(function(q){return q.type==='match'?new Array(q.pairs.length).fill(null):null;});});
+var catScores=new Array(CATS.length).fill(0);
+var catTotals=CATS.map(function(c){return c.questions.reduce(function(s,q){return s+(q.type==='match'?q.pairs.length:1);},0);});
+var totalAnswered=0, totalScore=0;
+var matchState={}; // key: ci+'-'+qi -> {selected: leftIdx, assignments: {leftIdx: rightText}}
+
+function totalQ(){return catTotals.reduce(function(a,b){return a+b;},0);}
+function getGlobalN(ci,qi){var n=0;for(var i=0;i<ci;i++)n+=CATS[i].questions.length;return n+qi+1;}
+
+function buildAll(){
+  var bar=document.getElementById('catsBar');bar.innerHTML='';
+  CATS.forEach(function(cat,ci){
+    var btn=document.createElement('button');btn.className='cbtn'+(ci===0?' active':'');
+    btn.textContent=cat.num+'. '+cat.title.split(' ')[0];
+    btn.style.borderTopColor=cat.color;
+    btn.onclick=(function(idx){return function(){showCat(idx);};})(ci);bar.appendChild(btn);
+  });
+  var wrap=document.getElementById('mainWrap');wrap.innerHTML='';
+  CATS.forEach(function(cat,ci){
+    var sec=document.createElement('div');sec.className='catsec'+(ci===0?' visible':'');sec.id='cat-'+ci;
+    var hdr=document.createElement('div');hdr.className='sechdr';
+    hdr.innerHTML='<div class="secnum" style="color:'+cat.color+'">'+cat.num+'</div><div><div class="seceyebrow">'+cat.eyebrow+'</div><div class="sectitle">'+cat.title+'</div></div>';
+    sec.appendChild(hdr);
+    var acc=document.createElement('div');acc.className='sec-accent';acc.style.background=cat.color;sec.appendChild(acc);
+    cat.questions.forEach(function(q,qi){
+      var card=document.createElement('div');card.className='qcard';card.id='qcard-'+ci+'-'+qi;
+      var qh=document.createElement('div');qh.className='qhdr';
+      qh.innerHTML='<span class="qnum" style="color:'+cat.color+'">'+getGlobalN(ci,qi)+'.</span><span class="qtext">'+q.q+'</span>';
+      card.appendChild(qh);
+      if(q.type==='single'){
+        var opts=document.createElement('div');opts.className='qopts';
+        var letters=['A','B','C','D','E'];
+        q.opts.forEach(function(opt,oi){
+          var btn=document.createElement('button');btn.className='obtn';btn.id='opt-'+ci+'-'+qi+'-'+oi;
+          btn.innerHTML='<span class="oletter">'+letters[oi]+'</span>'+opt;
+          btn.onclick=(function(c,q2,o){return function(){answer(c,q2,o);};})(ci,qi,oi);
+          opts.appendChild(btn);
+        });
+        card.appendChild(opts);
+      } else {
+        // MATCH
+        buildMatchUI(card,ci,qi,q);
+      }
+      var fb=document.createElement('div');fb.className='qfb';fb.id='fb-'+ci+'-'+qi;card.appendChild(fb);
+      sec.appendChild(card);
+    });
+    var navDiv=document.createElement('div');navDiv.className='navbtns';
+    if(ci>0){var pb=document.createElement('button');pb.className='nbtn';pb.textContent='Prethodna';pb.onclick=(function(idx){return function(){showCat(idx);};})(ci-1);navDiv.appendChild(pb);}
+    if(ci<CATS.length-1){var nb=document.createElement('button');nb.className='nbtn primary';nb.textContent='Sledeca';nb.onclick=(function(idx){return function(){showCat(idx);};})(ci+1);navDiv.appendChild(nb);}
+    sec.appendChild(navDiv);
+    var sp=document.createElement('div');sp.className='spanel';sp.id='sp-'+ci;
+    sp.style.borderTop='3px solid '+cat.color;
+    sp.innerHTML='<h2>'+cat.title+'</h2><div class="spbig" id="spbig-'+ci+'">-</div><div class="spsub" id="spsub-'+ci+'">Odgovorite na sva pitanja</div>';
+    sec.appendChild(sp);wrap.appendChild(sec);
+  });
+  var gp=document.createElement('div');gp.id='globalPanel';gp.className='alldonepanel';
+  gp.innerHTML='<h2 style="font-family:Playfair Display,serif;font-size:1.8rem;color:var(--gold);margin-bottom:.75rem;">Ukupni Rezultat</h2><div id="gbig" style="font-size:3rem;font-weight:900;font-family:Playfair Display,serif;color:var(--gold);"></div><div id="gbreakdown" style="margin-top:1.5rem;max-width:500px;margin:1.5rem auto 0;"></div><button class="nbtn" style="margin-top:1.5rem;" onclick="resetAll()">Ponovi kviz</button>';
+  wrap.appendChild(gp);
+}
+
+function buildMatchUI(card,ci,qi,q){
+  // Left items (fixed), right items (shuffled buttons to assign)
+  var rights=q.pairs.map(function(p){return p.right;});
+  // shuffle rights display order
+  var shuffled=rights.slice().sort(function(){return Math.random()-.5;});
+  var mkey=ci+'-'+qi;
+  matchState[mkey]={assignments:{}, rightOrder:shuffled, sel:null};
+
+  var label=document.createElement('div');label.className='match-sel-label';label.textContent='Klikni levo pa desno da povezеs:';
+  card.appendChild(label);
+
+  var cols=document.createElement('div');cols.className='match-cols';
+  var leftDiv=document.createElement('div');leftDiv.className='match-left';
+  var rightDiv=document.createElement('div');rightDiv.className='match-right';
+
+  q.pairs.forEach(function(p,li){
+    var lb=document.createElement('button');
+    lb.className='m-right-btn';lb.id='ml-'+ci+'-'+qi+'-'+li;
+    lb.innerHTML='<span class="oletter" style="min-width:1rem;">'+(li+1)+'.</span>'+p.left;
+    lb.onclick=(function(l){return function(){selectLeft(ci,qi,l);};})(li);
+    leftDiv.appendChild(lb);
+  });
+
+  shuffled.forEach(function(rtext,ri){
+    var rb=document.createElement('button');
+    rb.className='m-right-btn';rb.id='mr-'+ci+'-'+qi+'-'+ri;
+    var letters=['A','B','C','D','E','F'];
+    rb.innerHTML='<span class="oletter">'+letters[ri]+'</span>'+rtext;
+    rb.onclick=(function(r){return function(){selectRight(ci,qi,r);};})(ri);
+    rightDiv.appendChild(rb);
+  });
+
+  cols.appendChild(leftDiv);cols.appendChild(rightDiv);card.appendChild(cols);
+
+  var subBtn=document.createElement('button');subBtn.className='match-submit';subBtn.id='msub-'+ci+'-'+qi;
+  subBtn.textContent='Potvrdi spajanje';subBtn.disabled=true;
+  subBtn.onclick=(function(c,q2){return function(){submitMatch(c,q2);};})(ci,qi);
+  card.appendChild(subBtn);
+}
+
+function selectLeft(ci,qi,li){
+  var mkey=ci+'-'+qi;
+  var st=matchState[mkey];
+  if(st.done) return;
+  st.sel=li;
+  var q=CATS[ci].questions[qi];
+  q.pairs.forEach(function(_,idx){
+    var btn=document.getElementById('ml-'+ci+'-'+qi+'-'+idx);
+    if(btn) btn.classList.toggle('active',idx===li);
+  });
+}
+
+function selectRight(ci,qi,ri){
+  var mkey=ci+'-'+qi;
+  var st=matchState[mkey];
+  if(st.done||st.sel===null) return;
+  var li=st.sel;
+  // unassign previous if exists
+  Object.keys(st.assignments).forEach(function(k){
+    if(st.assignments[k]===ri){delete st.assignments[k];}
+  });
+  st.assignments[li]=ri;
+  st.sel=null;
+  // clear left active
+  CATS[ci].questions[qi].pairs.forEach(function(_,idx){
+    var btn=document.getElementById('ml-'+ci+'-'+qi+'-'+idx);
+    if(btn) btn.classList.remove('active');
+  });
+  // update right visual
+  var nPairs=CATS[ci].questions[qi].pairs.length;
+  for(var r=0;r<nPairs;r++){
+    var rb=document.getElementById('mr-'+ci+'-'+qi+'-'+r);
+    if(rb) rb.style.opacity='1';
+  }
+  Object.values(st.assignments).forEach(function(assignedRi){
+    var rb=document.getElementById('mr-'+ci+'-'+qi+'-'+assignedRi);
+    if(rb) rb.style.opacity='.5';
+  });
+  // enable submit if all assigned
+  var sub=document.getElementById('msub-'+ci+'-'+qi);
+  if(sub) sub.disabled=Object.keys(st.assignments).length<nPairs;
+}
+
+function submitMatch(ci,qi){
+  var mkey=ci+'-'+qi;
+  var st=matchState[mkey];
+  if(st.done) return;
+  st.done=true;
+  var q=CATS[ci].questions[qi];
+  var correct=0;
+  q.pairs.forEach(function(pair,li){
+    var assignedRi=st.assignments[li];
+    var assignedText=st.rightOrder[assignedRi];
+    var isRight=assignedText===pair.right;
+    if(isRight) correct++;
+    // style left
+    var lb=document.getElementById('ml-'+ci+'-'+qi+'-'+li);
+    if(lb){lb.disabled=true;lb.classList.add(isRight?'matched-correct':'matched-wrong');}
+    // style right
+    if(assignedRi!==undefined){
+      var rb=document.getElementById('mr-'+ci+'-'+qi+'-'+assignedRi);
+      if(rb){rb.disabled=true;rb.classList.add(isRight?'matched-correct':'matched-wrong');}
+    }
+  });
+  // disable all
+  document.getElementById('msub-'+ci+'-'+qi).disabled=true;
+  // feedback
+  var fb=document.getElementById('fb-'+ci+'-'+qi);
+  fb.classList.add('show');
+  if(correct===q.pairs.length){fb.classList.add('cfb');fb.textContent='Savrseno! Sva spajanja su tacna. '+q.hint;}
+  else{fb.classList.add('wfb');fb.textContent='Tacno: '+correct+'/'+q.pairs.length+' spajanja. '+q.hint;}
+  // score
+  totalAnswered+=q.pairs.length;
+  totalScore+=correct;
+  catScores[ci]+=correct;
+  document.getElementById('qcard-'+ci+'-'+qi).classList.add('answered');
+  updateProgress();updateCatScore(ci);checkGlobal();
+}
+
+function answer(ci,qi,chosen){
+  if(answered[ci][qi]!==null)return;
+  var q=CATS[ci].questions[qi],correct=q.ans,isRight=chosen===correct;
+  var letters=['A','B','C','D','E'];
+  answered[ci][qi]=chosen;totalAnswered++;if(isRight){totalScore++;catScores[ci]++;}
+  for(var oi=0;oi<q.opts.length;oi++){
+    var btn=document.getElementById('opt-'+ci+'-'+qi+'-'+oi);if(!btn)continue;btn.disabled=true;
+    if(oi===correct&&isRight)btn.classList.add('correct');
+    else if(oi===chosen&&!isRight)btn.classList.add('wrong');
+    else if(oi===correct&&!isRight)btn.classList.add('reveal');
+  }
+  var fb=document.getElementById('fb-'+ci+'-'+qi);fb.classList.add('show');
+  if(isRight){fb.classList.add('cfb');fb.textContent='Tacno! '+(q.hint||'');}
+  else{fb.classList.add('wfb');fb.textContent='Netacno. Tacan odgovor: '+letters[correct]+'. '+(q.hint||'');}
+  document.getElementById('qcard-'+ci+'-'+qi).classList.add('answered');
+  updateProgress();updateCatScore(ci);checkGlobal();
+}
+
+function updateProgress(){
+  var total=totalQ();
+  document.getElementById('progLabel').textContent=totalAnswered+' / '+total+' odgovoreno';
+  document.getElementById('progFill').style.width=(totalAnswered/total*100)+'%';
+  document.getElementById('scoreLabel').textContent='Poeni: '+totalScore;
+}
+
+function updateCatScore(ci){
+  var total=catTotals[ci];
+  var done=catScores[ci];
+  var answeredCount=answered[ci].reduce(function(s,a,qi){
+    var q=CATS[ci].questions[qi];
+    if(q.type==='match') return s+(matchState[ci+'-'+qi]&&matchState[ci+'-'+qi].done?q.pairs.length:0);
+    return s+(a!==null?1:0);
+  },0);
+  var big=document.getElementById('spbig-'+ci),sub=document.getElementById('spsub-'+ci),sp=document.getElementById('sp-'+ci);
+  if(answeredCount>=total){
+    big.textContent=catScores[ci]+' / '+total;
+    var pct=Math.round(catScores[ci]/total*100);
+    sub.textContent=pct+'% tacnih';
+    sp.style.background=pct>=70?'#1a3a1a':pct>=40?'#2a2a10':'#3a1010';
+  }else{big.textContent=answeredCount+' / '+total;sub.textContent='pitanja odgovoreno';}
+}
+
+function checkGlobal(){
+  if(totalAnswered<totalQ()) return;
+  var panel=document.getElementById('globalPanel');panel.classList.add('show');
+  var pct=Math.round(totalScore/totalQ()*100);
+  document.getElementById('gbig').textContent=totalScore+' / '+totalQ()+' ('+pct+'%)';
+  var bd='<div style="font-size:.9rem;color:#666;margin-bottom:1rem;">'+pct+'% ukupno tacnih</div>';
+  CATS.forEach(function(cat,ci){
+    var total=catTotals[ci];
+    var p=Math.round(catScores[ci]/total*100);
+    var col=p>=70?'#2d6a35':p>=40?'#c9952a':'#8b1a1a';
+    bd+='<div class="catscoreline"><span>'+cat.title+'</span><span style="color:'+col+';font-weight:700;">'+catScores[ci]+'/'+total+' ('+p+'%)</span></div>';
+  });
+  document.getElementById('gbreakdown').innerHTML=bd;
+  panel.scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+function showCat(idx){
+  document.querySelectorAll('.catsec').forEach(function(el,i){el.classList.toggle('visible',i===idx);});
+  document.querySelectorAll('.cbtn').forEach(function(btn,i){btn.classList.toggle('active',i===idx);});
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function resetAll(){
+  answered=CATS.map(function(c){return c.questions.map(function(q){return q.type==='match'?new Array(q.pairs.length).fill(null):null;});});
+  catScores=new Array(CATS.length).fill(0);totalAnswered=0;totalScore=0;matchState={};
+  buildAll();updateProgress();showCat(0);
+}
+
+buildAll();updateProgress();
+</script>
+</body>
+</html>
